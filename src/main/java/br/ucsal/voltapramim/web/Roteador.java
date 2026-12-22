@@ -30,6 +30,11 @@ public final class Roteador {
     }
 
     public Optional<ComandoWeb> resolver(String metodo, String caminho) {
+        // HEAD responde como GET; o HttpServlet descarta o corpo.
+        if ("HEAD".equals(metodo)) {
+            metodo = "GET";
+        }
+
         ComandoWeb comando = comandos.get(
                 new ChaveRota(metodo, caminho)
         );
