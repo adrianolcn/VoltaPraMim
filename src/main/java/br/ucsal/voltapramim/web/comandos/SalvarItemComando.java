@@ -28,6 +28,9 @@ public final class SalvarItemComando implements ComandoWeb {
             HttpServletResponse response
     ) throws ServletException, IOException {
         try {
+            // Antes de getParameter, que também lê o corpo e falharia sem indicar o limite de tamanho.
+            FotoUpload foto = obterFoto(request);
+
             String titulo = request.getParameter("titulo");
             String descricao = request.getParameter("descricao");
             request.setAttribute("titulo", titulo == null ? "" : titulo);
@@ -37,8 +40,6 @@ public final class SalvarItemComando implements ComandoWeb {
 
             LocalCampus local =
                     LocalCampus.de(request.getParameter("local"));
-
-            FotoUpload foto = obterFoto(request);
 
             Item item = cadastrar.executar(
                     titulo,
@@ -83,6 +84,23 @@ public final class SalvarItemComando implements ComandoWeb {
             throw new IllegalArgumentException(
                     "A foto deve ter no máximo 5 MiB."
             );
+        } catch (ServletException erro) {
+            if (limiteExcedido(erro)) {
+                throw new IllegalArgumentException(
+                        "A foto deve ter no máximo 5 MiB."
+                );
+            }
+            throw erro;
         }
+    }
+
+    /** O Jetty 12 encapsula em ServletException o IllegalStateException previsto na especificação. */
+    private static boolean limiteExcedido(Throwable erro) {
+        for (Throwable causa = erro; causa != null; causa = causa.getCause()) {
+            if (causa instanceof IllegalStateException) {
+                return true;
+            }
+        }
+        return false;
     }
 }
