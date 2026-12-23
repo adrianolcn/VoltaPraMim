@@ -72,4 +72,8 @@
         <url-pattern>*.css</url-pattern>
         <url-pattern>*.js</url-pattern>
     </servlet-mapping>
+
+    <error-page>
+        <location>/WEB-INF/jsp/erro.jsp</location>
+    </error-page>
 </web-app>
